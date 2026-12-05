@@ -20,11 +20,24 @@
         {% endif %}
     </head>
     <body>
-        <header class="site-header">
-            <a class="site-header__brand" href="{{ path('app_pokedex') }}">Pokéthèque</a>
+        {% set menu_collapsed = app.request.cookies.get('menu') == 'collapsed' %}
+        <header class="site-header{{ menu_collapsed ? ' site-header--collapsed' }}"
+                data-controller="menu" data-menu-collapsed-class="site-header--collapsed">
+            <a class="site-header__brand" href="{{ path('app_pokedex') }}">
+                {{ include('_icons/pokeball.svg.twig') }}
+                <span class="site-header__brand-label">Pokéthèque</span>
+            </a>
             <nav class="site-header__nav">
-                <a href="{{ path('app_pokedex') }}">Pokédex</a>
+                <a href="{{ path('app_pokedex') }}">
+                    {{ include('_icons/pokedex.svg.twig') }}
+                    <span>Pokédex</span>
+                </a>
             </nav>
+            <button type="button" class="site-header__toggle" aria-label="Menu"
+                    aria-expanded="{{ menu_collapsed ? 'false' : 'true' }}"
+                    data-menu-target="toggle" data-action="menu#toggle">
+                {{ include('_icons/chevron-left.svg.twig') }}
+            </button>
         </header>
         <main class="site-main">
             {% block body %}{% endblock %}

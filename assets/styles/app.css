@@ -37,28 +37,45 @@ img {
 
 body {
     display: grid;
-    grid-template-columns: 14rem minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr);
     grid-template-rows: 1fr auto;
     min-height: 100vh;
+}
+
+.icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    flex-shrink: 0;
 }
 
 .site-header {
     grid-row: 1 / -1;
     position: sticky;
     top: 0;
+    width: 14rem;
     height: 100vh;
     display: flex;
     flex-direction: column;
     gap: 2rem;
     padding: 1.5rem;
+    overflow: hidden;
+    white-space: nowrap;
     background: var(--color-accent);
     color: #fff;
+    transition: width 0.2s ease, padding 0.2s ease;
+}
+
+.site-header__brand,
+.site-header__nav a {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: none;
 }
 
 .site-header__brand {
     font-size: 1.35rem;
     font-weight: 700;
-    text-decoration: none;
 }
 
 .site-header__nav {
@@ -68,8 +85,55 @@ body {
 }
 
 .site-header__nav a {
-    text-decoration: none;
     font-weight: 600;
+}
+
+.site-header__toggle {
+    margin-top: auto;
+    align-self: flex-start;
+    display: flex;
+    padding: 0.25rem;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+.site-header__toggle:hover {
+    background: rgb(255 255 255 / 0.15);
+}
+
+/* The collapsed menu only exists as a side bar, not as the top bar of narrow screens. */
+@media (width > 48rem) {
+    .site-header--collapsed {
+        width: 4.5rem;
+        padding: 1.5rem 0.5rem;
+        align-items: center;
+    }
+
+    /* Hidden on screen, but still read by screen readers as the name of the link. */
+    .site-header--collapsed .site-header__brand-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .site-header--collapsed .site-header__nav a {
+        flex-direction: column;
+        gap: 0.25rem;
+        font-size: 0.7rem;
+    }
+
+    .site-header--collapsed .site-header__toggle {
+        align-self: center;
+    }
+
+    .site-header--collapsed .site-header__toggle .icon {
+        transform: rotate(180deg);
+    }
 }
 
 .site-main {
@@ -87,6 +151,7 @@ body {
 
     .site-header {
         position: static;
+        width: auto;
         height: auto;
         flex-direction: row;
         align-items: center;
@@ -95,6 +160,10 @@ body {
 
     .site-header__nav {
         flex-direction: row;
+    }
+
+    .site-header__toggle {
+        display: none;
     }
 }
 
