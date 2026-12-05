@@ -96,8 +96,8 @@ final class PokedexController extends AbstractController
 
         return $this->render('pokedex/show.html.twig', [
             'pokemon' => $pokemon,
-            'previousId' => $pokemonRepository->findPreviousId($id),
-            'nextId' => $pokemonRepository->findNextId($id),
+            'previous' => $pokemonRepository->findPrevious($id),
+            'next' => $pokemonRepository->findNext($id),
             'descriptions' => Descriptions::group($pokemon->getDescriptions(), $versionNames),
             'evolutions' => $evolutionTreeBuilder->build($pokemon),
             'gamesByGeneration' => $gamesByGeneration,

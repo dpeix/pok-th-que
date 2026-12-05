@@ -3,13 +3,13 @@
 {% block title %}{{ pokemon.nameFr }} · Pokédex · {{ parent() }}{% endblock %}
 
 {% block body %}
-    <nav class="pokemon-nav">
-        {% if previousId %}
-            <a class="pokemon-nav__previous" href="{{ path('app_pokemon_show', {id: previousId}) }}">← n° {{ '%04d'|format(previousId) }}</a>
+    <nav class="panel pokemon-nav">
+        {% if previous %}
+            <a class="pokemon-nav__previous" href="{{ path('app_pokemon_show', {id: previous.id}) }}">← {{ previous.nameFr }}</a>
         {% endif %}
-        <a href="{{ path('app_pokedex') }}">Pokédex</a>
-        {% if nextId %}
-            <a class="pokemon-nav__next" href="{{ path('app_pokemon_show', {id: nextId}) }}">n° {{ '%04d'|format(nextId) }} →</a>
+        <a class="pokemon-nav__pokedex" href="{{ path('app_pokedex') }}">Pokédex</a>
+        {% if next %}
+            <a class="pokemon-nav__next" href="{{ path('app_pokemon_show', {id: next.id}) }}">{{ next.nameFr }} →</a>
         {% endif %}
     </nav>
 

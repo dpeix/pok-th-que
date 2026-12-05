@@ -56,27 +56,25 @@ class PokemonRepository extends ServiceEntityRepository
         return $pokemons;
     }
 
-    public function findPreviousId(int $id): ?int
+    public function findPrevious(int $id): ?PokedexEntry
     {
-        return $this->findNeighbourId($id, '<', 'DESC');
+        return $this->findNeighbour($id, '<', 'DESC');
     }
 
-    public function findNextId(int $id): ?int
+    public function findNext(int $id): ?PokedexEntry
     {
-        return $this->findNeighbourId($id, '>', 'ASC');
+        return $this->findNeighbour($id, '>', 'ASC');
     }
 
-    private function findNeighbourId(int $id, string $comparison, string $order): ?int
+    private function findNeighbour(int $id, string $comparison, string $order): ?PokedexEntry
     {
-        $neighbour = $this->createQueryBuilder('p')
-            ->select('p.id')
+        return $this->createQueryBuilder('p')
+            ->select(\sprintf('NEW %s(p.id, p.nameFr, p.nameEn, p.generation, p.types, p.spriteUrl)', PokedexEntry::class))
             ->where("p.id $comparison :id")
             ->setParameter('id', $id)
             ->orderBy('p.id', $order)
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult();
-
-        return null === $neighbour ? null : (int) $neighbour['id'];
     }
 }
