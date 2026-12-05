@@ -17,9 +17,11 @@ Names are stored in French and in English.
    (see [Troubleshooting](#troubleshooting) if the path of the project contains accents).
 3. Start the containers: `docker compose up --wait`
 4. Create the tables: `docker compose exec php bin/console doctrine:migrations:migrate -n`
-5. Import the data, Pokémon first, because the card import links each card to the Pokémon already in the database:
+5. Import the data in this order: the Pokémon pages show the names of the moves and games imported first, and
+   the card import links each card to the Pokémon already in the database.
 
    ```console
+   docker compose exec php bin/console app:import:moves
    docker compose exec php bin/console app:import:pokemon
    docker compose exec php bin/console app:import:cards
    ```
@@ -29,18 +31,28 @@ Names are stored in French and in English.
 
 ## Data imports
 
-Both commands can run again at any time: they update the existing rows instead of creating duplicates. They
+The commands can run again at any time: they update the existing rows instead of creating duplicates. They
 continue after an error on one resource, list the errors at the end and exit with a failure code.
 
 | Command | Options | What it does |
 | --- | --- | --- |
-| `app:import:pokemon` | `--limit=N`, `--offset=N` | Imports the species and the data of their default form (about 2,000 requests, 20 seconds). |
+| `app:import:moves` | | Imports the version groups (games) and the moves (about 1,000 requests, 15 seconds). |
+| `app:import:pokemon` | `--limit=N`, `--offset=N` | Imports the species, the data of their default form, their moves and their evolutions (about 2,700 requests, 20 seconds). |
 | `app:import:cards` | `--set=ID` (e.g. `swsh3`) | Imports the sets and the cards: details from the English cards, names and images in French and English. The full catalogue needs about 20,000 requests: use `--set` to import one set. |
 
 Stored data:
 
 - `pokemon`: id (National Pokédex number), slug, `name_fr`, `name_en`, generation, height (decimetres), weight
-  (hectograms), types, base stats, sprite and artwork URLs.
+  (hectograms), types, base stats, sprite and artwork URLs, category (`genus_fr`, `genus_en`), Pokédex texts by
+  game (`descriptions`), and:
+  - `learnset`: the moves by version group, as `[move id, learn method, level]` lists. It is a JSON column, not a
+    relation, because a page shows one Pokémon at a time and a table would hold about a million rows;
+  - `evolution_chain_id`, `evolves_from_id` (the previous stage, not a foreign key because it can be imported
+    later) and `evolution_condition` (the default PokeAPI evolution detail, with the French and English item names).
+- `version_group`: PokeAPI version group (the games that share their data), generation, order, French and English
+  names of its games.
+- `move`: PokeAPI move, `name_fr`, `name_en`, type, damage class, power, accuracy, PP and the text of the latest
+  games.
 - `card_set`: TCGdex id, `name_fr`, `name_en`, series, release date, logo and symbol URLs, card counts.
 - `card`: TCGdex id, set, number in the set, `name_fr`, `name_en`, `image_fr`, `image_en`, category, rarity, HP,
   types, stage, illustrator, Pokédex numbers (`dex_ids`), and the linked Pokémon (`card_pokemon`).

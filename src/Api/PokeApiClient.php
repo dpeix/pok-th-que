@@ -32,6 +32,20 @@ final class PokeApiClient
     }
 
     /**
+     * Lists every resource of a kind, such as "move" or "version-group".
+     *
+     * @return list<string> URLs of the resources
+     *
+     * @throws ExceptionInterface
+     */
+    public function listUrls(string $resource, int $limit): array
+    {
+        $data = $this->client->request('GET', $resource, ['query' => ['limit' => $limit]])->toArray();
+
+        return array_map(static fn (array $item): string => $item['url'], $data['results']);
+    }
+
+    /**
      * @template K of array-key
      *
      * @param array<K, string> $urls
