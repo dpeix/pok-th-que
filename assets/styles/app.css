@@ -174,11 +174,6 @@ img {
     transform: translateY(-2px);
 }
 
-.pokemon-card__number {
-    color: var(--color-muted);
-    font-size: 0.8rem;
-}
-
 .pokemon-card__name {
     font-weight: 700;
 }

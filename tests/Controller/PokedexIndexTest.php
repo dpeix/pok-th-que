@@ -36,7 +36,7 @@ final class PokedexIndexTest extends DatabaseWebTestCase
         self::assertSelectorTextContains('.pokedex-count', '4 Pokémon');
         $bulbasaur = $crawler->filter('.pokemon-card')->first();
         self::assertSame('/pokedex/1', $bulbasaur->filter('a')->attr('href'));
-        self::assertSame('n° 0001', $bulbasaur->filter('.pokemon-card__number')->text());
+        self::assertStringNotContainsString('n°', $bulbasaur->text());
         self::assertSame(['Plante', 'Poison'], $bulbasaur->filter('.type-badge')->each(static fn ($badge) => $badge->text()));
         self::assertSame('https://sprites.test/1.png', $bulbasaur->filter('img')->attr('src'));
     }

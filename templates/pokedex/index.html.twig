@@ -44,7 +44,6 @@
                     <li class="pokemon-card">
                         <a href="{{ path('app_pokemon_show', {id: entry.id}) }}" data-turbo-frame="_top">
                             <img src="{{ entry.spriteUrl }}" alt="" width="96" height="96" loading="lazy">
-                            <span class="pokemon-card__number">n° {{ '%04d'|format(entry.id) }}</span>
                             <span class="pokemon-card__name">{{ entry.nameFr }}</span>
                             <span class="pokemon-card__types">{{ include('pokedex/_type_badges.html.twig', {types: entry.types}) }}</span>
                         </a>
