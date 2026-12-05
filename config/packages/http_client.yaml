@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../schema.json
+http_client:
+    scoped_clients:
+        pokeapi.client:
+            base_uri: 'https://pokeapi.co/api/v2/'
+            headers:
+                User-Agent: 'Poketheque importer'
+            timeout: 30
+            retry_failed: true
+        tcgdex.client:
+            base_uri: 'https://api.tcgdex.net/v2/'
+            headers:
+                User-Agent: 'Poketheque importer'
+            timeout: 30
+            retry_failed: true

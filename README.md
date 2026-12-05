@@ -1,42 +1,67 @@
-# Symfony Docker
+# Pokéthèque
 
-A [Docker](https://www.docker.com/)-based installer and runtime for the [Symfony](https://symfony.com) web framework,
-with [FrankenPHP](https://frankenphp.dev) and [Caddy](https://caddyserver.com/) inside!
+A Pokémon website built with Symfony 8.2 on [Symfony Docker](https://github.com/dunglas/symfony-docker)
+(FrankenPHP, Caddy) and PostgreSQL 16.
 
-Coding-agents ready: ships with a [Dev Container](https://containers.dev/) and a [one-page guide](docs/agents.md)
-to run [OpenCode](https://opencode.ai), [Claude Code](https://claude.ai/claude-code), or any AI coding assistant,
-against a local or a remote model, with an optional network sandbox.
+The data comes from two public APIs:
 
-![CI](https://github.com/dunglas/symfony-docker/workflows/CI/badge.svg)
+- [PokeAPI](https://pokeapi.co/docs/v2): the Pokémon in the video games (names, types, stats, sprites);
+- [TCGdex](https://tcgdex.dev): the sets and cards of the trading card game.
 
-## Getting Started
+Names are stored in French and in English.
 
-1. If not already done, [install Docker Compose](https://docs.docker.com/compose/install/) (v2.10+)
-2. Run `docker compose build --pull --no-cache` to build fresh images
-3. Run `docker compose up --wait` to set up and start a fresh Symfony project
-4. Open `https://localhost` in your favorite web browser and [accept the auto-generated TLS certificate](https://stackoverflow.com/a/15076602/1352334)
-5. Run `docker compose down --remove-orphans` to stop the Docker containers.
+## Getting started
 
-## Features
+1. Install Docker Compose (v2.10+).
+2. Build the images: `docker compose build --pull --no-cache`
+   (see [Troubleshooting](#troubleshooting) if the path of the project contains accents).
+3. Start the containers: `docker compose up --wait`
+4. Create the tables: `docker compose exec php bin/console doctrine:migrations:migrate -n`
+5. Import the data, Pokémon first, because the card import links each card to the Pokémon already in the database:
 
-- Production, development and CI ready
-- Just 1 service by default
-- Super-readable configuration
-- Blazing-fast performance thanks to [the worker mode of FrankenPHP](https://frankenphp.dev/docs/worker/)
-- [Installation of extra Docker Compose services](docs/extra-services.md) with Symfony Flex
-- Automatic HTTPS (in dev and prod)
-- HTTP/3 and [Early Hints](https://symfony.com/blog/new-in-symfony-6-3-early-hints) support
-- Real-time messaging thanks to a built-in [Mercure hub](https://symfony.com/doc/current/mercure.html)
-- [Vulcain](https://vulcain.rocks) support
-- Native [XDebug](docs/xdebug.md) integration
-- [Hot Reloading](https://frankenphp.dev/docs/hot-reload/)
-- [Dev Container](https://containers.dev/) support
-- [AI coding agents](docs/agents.md) with an optional network sandbox
-- Rootless, slim production image
+   ```console
+   docker compose exec php bin/console app:import:pokemon
+   docker compose exec php bin/console app:import:cards
+   ```
 
-**Enjoy!**
+6. Open `https://localhost` and accept the auto-generated TLS certificate.
+7. Stop the containers: `docker compose down --remove-orphans`
 
-## Docs
+## Data imports
+
+Both commands can run again at any time: they update the existing rows instead of creating duplicates. They
+continue after an error on one resource, list the errors at the end and exit with a failure code.
+
+| Command | Options | What it does |
+| --- | --- | --- |
+| `app:import:pokemon` | `--limit=N`, `--offset=N` | Imports the species and the data of their default form (about 2,000 requests, 20 seconds). |
+| `app:import:cards` | `--set=ID` (e.g. `swsh3`) | Imports the sets and the cards: details from the English cards, names and images in French and English. The full catalogue needs about 20,000 requests: use `--set` to import one set. |
+
+Stored data:
+
+- `pokemon`: id (National Pokédex number), slug, `name_fr`, `name_en`, generation, height (decimetres), weight
+  (hectograms), types, base stats, sprite and artwork URLs.
+- `card_set`: TCGdex id, `name_fr`, `name_en`, series, release date, logo and symbol URLs, card counts.
+- `card`: TCGdex id, set, number in the set, `name_fr`, `name_en`, `image_fr`, `image_en`, category, rarity, HP,
+  types, stage, illustrator, Pokédex numbers (`dex_ids`), and the linked Pokémon (`card_pokemon`).
+  Card images are TCGdex base URLs: add `/high.webp` or `/low.webp`.
+  The detailed fields come from the English card, so they are empty for a card that only exists in French.
+
+A card is linked only to the Pokémon that were in the database during the card import. Run
+`app:import:cards` again after `app:import:pokemon` to add the missing links.
+
+## Troubleshooting
+
+`docker compose build` can fail with `additional privileges requested: pass "--allow=fs.read=..."` when the path
+of the project contains accents (such as `pokéthèque`). Build the images with Buildx Bake and allow it to read the
+project directory, then start the containers without building:
+
+```console
+docker buildx bake -f compose.yaml -f compose.override.yaml --load --allow=fs.read=.
+docker compose up --wait --no-build
+```
+
+## Symfony Docker documentation
 
 1. [Options available](docs/options.md)
 2. [Using Symfony Docker with an existing project](docs/existing-project.md)
@@ -50,11 +75,3 @@ against a local or a remote model, with an optional network sandbox.
 10. [Updating the template](docs/updating.md)
 11. [Troubleshooting](docs/troubleshooting.md)
 12. [Using AI coding agents](docs/agents.md)
-
-## License
-
-Symfony Docker is available under the MIT License.
-
-## Credits
-
-Created by [Kévin Dunglas](https://dunglas.dev), co-maintained by [Maxime Helias](https://twitter.com/maxhelias) and sponsored by [Les-Tilleuls.coop](https://les-tilleuls.coop).
