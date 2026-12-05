@@ -1,0 +1,16 @@
+<li class="evolution{{ node.pokemon.id == current.id ? ' evolution--current' }}">
+    {% if node.condition %}
+        <span class="evolution__condition">{{ node.condition }}</span>
+    {% endif %}
+    <a href="{{ path('app_pokemon_show', {id: node.pokemon.id}) }}">
+        <img src="{{ node.pokemon.spriteUrl }}" alt="" width="96" height="96" loading="lazy">
+        <span class="evolution__name">{{ node.pokemon.nameFr }}</span>
+    </a>
+    {% if node.children is not empty %}
+        <ul class="evolution-tree">
+            {% for child in node.children %}
+                {{ include('pokedex/_evolution_node.html.twig', {node: child, current: current}) }}
+            {% endfor %}
+        </ul>
+    {% endif %}
+</li>

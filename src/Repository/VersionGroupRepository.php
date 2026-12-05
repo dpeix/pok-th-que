@@ -15,4 +15,15 @@ class VersionGroupRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, VersionGroup::class);
     }
+
+    /**
+     * @return array<string, VersionGroup> version groups by slug, from the oldest games to the latest
+     */
+    public function findAllBySlug(): array
+    {
+        return $this->createQueryBuilder('g', 'g.slug')
+            ->orderBy('g.sortOrder')
+            ->getQuery()
+            ->getResult();
+    }
 }

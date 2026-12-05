@@ -29,6 +29,17 @@ Names are stored in French and in English.
 6. Open `https://localhost` and accept the auto-generated TLS certificate.
 7. Stop the containers: `docker compose down --remove-orphans`
 
+## Pages
+
+- `/pokedex`: every Pokémon, with a search on the French and English names (case and accents ignored) and filters
+  by generation and type.
+- `/pokedex/{id}`: the Pokémon page: category, types, size, base stats, Pokédex texts by game, evolution family
+  with the conditions, moves by game and learn method (`?jeu=` selects the game; by default, the latest game where
+  the Pokémon learns moves by levelling up) and the linked cards, newest first.
+
+The interface labels (types, stats, learn methods, evolution triggers) are in `translations/messages.fr.yaml`,
+with the French names that PokeAPI gives.
+
 ## Data imports
 
 The commands can run again at any time: they update the existing rows instead of creating duplicates. They

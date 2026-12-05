@@ -1,0 +1,56 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Pokédex · {{ parent() }}{% endblock %}
+
+{% block body %}
+    <h1>Pokédex</h1>
+
+    <form class="pokedex-filters" method="get" action="{{ path('app_pokedex') }}"
+          data-controller="autosubmit" data-turbo-frame="pokedex-results" data-turbo-action="advance">
+        <label>
+            Nom
+            <input type="search" name="q" value="{{ query }}" placeholder="Pikachu, Bulbasaur…" autocomplete="off"
+                   data-action="input->autosubmit#debouncedSubmit">
+        </label>
+        <label>
+            Génération
+            <select name="generation" data-action="change->autosubmit#submit">
+                <option value="">Toutes</option>
+                {% for value in generations %}
+                    <option value="{{ value }}"{{ value == generation ? ' selected' }}>{{ value }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            Type
+            <select name="type" data-action="change->autosubmit#submit">
+                <option value="">Tous</option>
+                {% for slug, label in types %}
+                    <option value="{{ slug }}"{{ slug == type ? ' selected' }}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <noscript><button type="submit">Filtrer</button></noscript>
+    </form>
+
+    <turbo-frame id="pokedex-results">
+        <p class="pokedex-count">{{ entries|length }} Pokémon</p>
+
+        {% if entries is empty %}
+            <p class="pokedex-empty">Aucun Pokémon ne correspond à ces critères.</p>
+        {% else %}
+            <ul class="pokedex-grid">
+                {% for entry in entries %}
+                    <li class="pokemon-card">
+                        <a href="{{ path('app_pokemon_show', {id: entry.id}) }}" data-turbo-frame="_top">
+                            <img src="{{ entry.spriteUrl }}" alt="" width="96" height="96" loading="lazy">
+                            <span class="pokemon-card__number">n° {{ '%04d'|format(entry.id) }}</span>
+                            <span class="pokemon-card__name">{{ entry.nameFr }}</span>
+                            <span class="pokemon-card__types">{{ include('pokedex/_type_badges.html.twig', {types: entry.types}) }}</span>
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </turbo-frame>
+{% endblock %}

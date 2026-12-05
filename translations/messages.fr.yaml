@@ -1,0 +1,68 @@
+# French names from PokeAPI (type, stat, move-learn-method, evolution-trigger and move-damage-class resources).
+# PokeAPI has no French name for the "train" and "reminder" learn methods: their English names are kept.
+type:
+    normal: Normal
+    fighting: Combat
+    flying: Vol
+    poison: Poison
+    ground: Sol
+    rock: Roche
+    bug: Insecte
+    ghost: Spectre
+    steel: Acier
+    fire: Feu
+    water: Eau
+    grass: Plante
+    electric: Électrik
+    psychic: Psy
+    ice: Glace
+    dragon: Dragon
+    dark: Ténèbres
+    fairy: Fée
+    stellar: Stellaire
+    unknown: '???'
+    shadow: Obscur
+stat:
+    hp: PV
+    attack: Attaque
+    defense: Défense
+    special-attack: Attaque Spéciale
+    special-defense: Défense Spéciale
+    speed: Vitesse
+damage_class:
+    physical: Physique
+    special: Spéciale
+    status: Statut
+learn_method:
+    level-up: Montée de niveau
+    egg: Œuf
+    tutor: Enseigné
+    machine: Capsule
+    stadium-surfing-pikachu: 'Stadium: Pikachu Surfeur'
+    light-ball-egg: Pichu Électacle
+    colosseum-purification: 'Colosseum: Purification'
+    xd-shadow: 'XD: Obscur'
+    xd-purification: 'XD: Purification'
+    form-change: Changement de Forme
+    zygarde-cube: Boîte Zygarde
+    train: Train
+    reminder: Move reminder
+evolution_trigger:
+    level-up: Montée de niveau
+    trade: Échange
+    use-item: Utilisation d’un objet
+    shed: Place dans l’équipe et une Poké Ball
+    spin: Tourner sur soi-même
+    tower-of-darkness: Interagir avec le Rouleau des Ténèbres dans la Tour des Ténèbres
+    tower-of-waters: Interagir avec le Rouleau de l’Eau dans la Tour de l’Eau
+    three-critical-hits: Faire 3 coups critiques en un combat
+    take-damage: Aller quelque part après avoir encaissé des dommages
+    in-battle-level-up: Montée de niveau en combat
+    agile-style-move: Utiliser une capacité sous style agile
+    strong-style-move: Utiliser une capacité sous style puissant
+    recoil-damage: Subir des dégâts de contrecoup
+    use-move: Utiliser une capacité
+    three-defeated-bisharp: Vaincre trois Scalproie en tenant un Emblème du Général
+    gimmighoul-coins: Collectionner 999 Pièces Mordudor
+    meltan-candies: Donner 400 Bonbons Meltan dans Pokémon GO
+    unclassified: Non classé

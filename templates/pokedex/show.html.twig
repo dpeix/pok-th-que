@@ -1,0 +1,162 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ pokemon.nameFr }} · Pokédex · {{ parent() }}{% endblock %}
+
+{% block body %}
+    <nav class="pokemon-nav">
+        {% if previousId %}
+            <a class="pokemon-nav__previous" href="{{ path('app_pokemon_show', {id: previousId}) }}">← n° {{ '%04d'|format(previousId) }}</a>
+        {% endif %}
+        <a href="{{ path('app_pokedex') }}">Pokédex</a>
+        {% if nextId %}
+            <a class="pokemon-nav__next" href="{{ path('app_pokemon_show', {id: nextId}) }}">n° {{ '%04d'|format(nextId) }} →</a>
+        {% endif %}
+    </nav>
+
+    <section class="panel pokemon-header">
+        {% if pokemon.artworkUrl %}
+            <img class="pokemon-header__artwork" src="{{ pokemon.artworkUrl }}" alt="{{ pokemon.nameFr }}" width="240" height="240">
+        {% endif %}
+        <div>
+            <p class="pokemon-header__number muted">n° {{ '%04d'|format(pokemon.id) }}</p>
+            <h1>{{ pokemon.nameFr }} <small class="muted" lang="en">{{ pokemon.nameEn != pokemon.nameFr ? pokemon.nameEn }}</small></h1>
+            {% if pokemon.genusFr %}<p class="pokemon-header__genus">{{ pokemon.genusFr }}</p>{% endif %}
+            <p>{{ include('pokedex/_type_badges.html.twig', {types: pokemon.types}) }}</p>
+            <dl class="pokemon-size">
+                {% if pokemon.height is not null %}<dt>Taille</dt><dd>{{ (pokemon.height / 10)|number_format(1, ',', ' ') }} m</dd>{% endif %}
+                {% if pokemon.weight is not null %}<dt>Poids</dt><dd>{{ (pokemon.weight / 10)|number_format(1, ',', ' ') }} kg</dd>{% endif %}
+                {% if pokemon.generation %}<dt>Génération</dt><dd>{{ pokemon.generation }}</dd>{% endif %}
+            </dl>
+        </div>
+    </section>
+
+    <div class="pokemon-columns">
+        <section class="panel">
+            <h2>Statistiques de base</h2>
+            <table class="stats">
+                {% for slug, value in pokemon.stats %}
+                    <tr class="stat">
+                        <th class="stat__label">{{ ('stat.' ~ slug)|trans }}</th>
+                        <td class="stat__value">{{ value }}</td>
+                        <td class="stat__bar"><span style="width: {{ (value / 255 * 100)|round(1) }}%"></span></td>
+                    </tr>
+                {% endfor %}
+                <tr class="stat-total">
+                    <th>Total</th>
+                    <td>{{ pokemon.stats|reduce((sum, value) => sum + value, 0) }}</td>
+                    <td></td>
+                </tr>
+            </table>
+        </section>
+
+        <section class="panel">
+            <h2>Évolutions</h2>
+            {% if evolutions is empty %}
+                <p class="muted">Ce Pokémon n’évolue pas.</p>
+            {% else %}
+                <ul class="evolution-tree">
+                    {% for node in evolutions %}
+                        {{ include('pokedex/_evolution_node.html.twig', {node: node, current: pokemon}) }}
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </section>
+    </div>
+
+    <section class="panel">
+        <h2>Descriptions du Pokédex</h2>
+        {% if descriptions is empty %}
+            <p class="muted">Aucune description.</p>
+        {% else %}
+            <dl class="descriptions">
+                {% for description in descriptions %}
+                    <dt class="description__versions">{{ description.versions|join(', ') }}</dt>
+                    <dd class="description__text" lang="{{ description.language }}">{{ description.text }}</dd>
+                {% endfor %}
+            </dl>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <h2>Attaques</h2>
+        <turbo-frame id="pokemon-moves">
+            {% if selectedGame is null %}
+                <p class="moves-empty muted">Aucune attaque connue pour ce Pokémon.</p>
+            {% else %}
+                <form method="get" action="{{ path('app_pokemon_show', {id: pokemon.id}) }}" class="moves-filter"
+                      data-controller="autosubmit" data-turbo-frame="pokemon-moves" data-turbo-action="advance">
+                    <label>
+                        Jeu
+                        <select name="jeu" data-action="change->autosubmit#submit">
+                            {% for generation, games in gamesByGeneration %}
+                                <optgroup label="Génération {{ generation }}">
+                                    {% for game in games %}
+                                        <option value="{{ game.slug }}"{{ game.slug == selectedGame ? ' selected' }}>{{ game.nameFr }}</option>
+                                    {% endfor %}
+                                </optgroup>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <noscript><button type="submit">Afficher</button></noscript>
+                </form>
+
+                {% for section in moveSections %}
+                    <div class="moves moves--{{ section.method }}">
+                        <h3>{{ ('learn_method.' ~ section.method)|trans }}</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    {% if section.method == 'level-up' %}<th>Niveau</th>{% endif %}
+                                    <th>Attaque</th>
+                                    <th>Type</th>
+                                    <th>Catégorie</th>
+                                    <th>Puissance</th>
+                                    <th>Précision</th>
+                                    <th>PP</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in section.rows %}
+                                    {% set move = row.move %}
+                                    <tr>
+                                        {% if section.method == 'level-up' %}
+                                            <td class="move__level">{{ row.level == 0 ? 'Évolution' : row.level }}</td>
+                                        {% endif %}
+                                        <td class="move__name" {% if move and move.descriptionFr %}title="{{ move.descriptionFr }}"{% endif %}>{{ row.name }}</td>
+                                        <td>{% if move %}{{ include('pokedex/_type_badges.html.twig', {types: [move.type]}) }}{% endif %}</td>
+                                        <td class="move__class">{{ move and move.damageClass ? ('damage_class.' ~ move.damageClass)|trans : '—' }}</td>
+                                        <td class="move__power">{{ move.power ?? '—' }}</td>
+                                        <td>{{ move.accuracy ?? '—' }}</td>
+                                        <td>{{ move.pp ?? '—' }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </turbo-frame>
+    </section>
+
+    <section class="panel">
+        <h2>Cartes ({{ cards|length }})</h2>
+        {% if cards is empty %}
+            <p class="muted">Aucune carte importée pour ce Pokémon.</p>
+        {% else %}
+            <ul class="tcg-grid">
+                {% for card in cards %}
+                    {% set image = card.imageFr ?? card.imageEn %}
+                    <li class="tcg-card">
+                        {% if image %}
+                            <img src="{{ image }}/low.webp" alt="" width="245" height="337" loading="lazy">
+                        {% else %}
+                            <div class="tcg-card__placeholder">Pas d’image</div>
+                        {% endif %}
+                        <span class="tcg-card__name">{{ card.nameFr ?? card.nameEn }}</span>
+                        <span class="tcg-card__set muted">{{ card.set.nameFr ?? card.set.nameEn }} · {{ card.localId }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+{% endblock %}
