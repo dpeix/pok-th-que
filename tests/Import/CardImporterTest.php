@@ -9,6 +9,7 @@ use App\Entity\CardSet;
 use App\Entity\Pokemon;
 use App\Import\CardImporter;
 use App\Tests\Support\DatabaseTestCase;
+use App\Tests\Support\ResetCounter;
 use App\Tests\Support\RoutedMockClient;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -17,9 +18,13 @@ final class CardImporterTest extends DatabaseTestCase
 {
     private RoutedMockClient $api;
 
+    private ResetCounter $servicesResetter;
+
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->servicesResetter = new ResetCounter();
 
         $this->api = new RoutedMockClient('https://api.tcgdex.net/v2/');
         $this->api
@@ -168,13 +173,21 @@ final class CardImporterTest extends DatabaseTestCase
         self::assertSame('Mystery Mon', $this->em->find(Card::class, 'swsh3-3')?->getNameEn());
     }
 
+    public function testResetsServicesAfterEachSetOfEachLanguage(): void
+    {
+        $this->runImport();
+
+        // 2 sets, imported in English then in French
+        self::assertSame(4, $this->servicesResetter->count);
+    }
+
     /**
      * @param array<string, string> $options
      */
     private function runImport(array $options = []): CommandTester
     {
         $importer = new CardImporter(new TcgdexClient($this->api->client()), $this->em);
-        $tester = new CommandTester(new ImportCardsCommand($importer));
+        $tester = new CommandTester(new ImportCardsCommand($importer, $this->servicesResetter));
         $tester->execute($options);
 
         return $tester;

@@ -7,6 +7,7 @@ use App\Command\ImportPokemonCommand;
 use App\Entity\Pokemon;
 use App\Import\PokemonImporter;
 use App\Tests\Support\DatabaseTestCase;
+use App\Tests\Support\ResetCounter;
 use App\Tests\Support\RoutedMockClient;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -15,9 +16,13 @@ final class PokemonImporterTest extends DatabaseTestCase
 {
     private RoutedMockClient $api;
 
+    private ResetCounter $servicesResetter;
+
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->servicesResetter = new ResetCounter();
 
         $this->api = new RoutedMockClient('https://pokeapi.co/api/v2/');
         $this->api
@@ -91,13 +96,21 @@ final class PokemonImporterTest extends DatabaseTestCase
         self::assertNotNull($this->em->find(Pokemon::class, 25));
     }
 
+    public function testResetsServicesAfterEachBatch(): void
+    {
+        $this->runImport();
+
+        // 2 species fit in one batch
+        self::assertSame(1, $this->servicesResetter->count);
+    }
+
     /**
      * @param array<string, string> $options
      */
     private function runImport(array $options = []): CommandTester
     {
         $importer = new PokemonImporter(new PokeApiClient($this->api->client()), $this->em);
-        $tester = new CommandTester(new ImportPokemonCommand($importer));
+        $tester = new CommandTester(new ImportPokemonCommand($importer, $this->servicesResetter));
         $tester->execute($options);
 
         return $tester;
