@@ -52,7 +52,7 @@ body {
     grid-row: 1 / -1;
     position: sticky;
     top: 0;
-    width: 14rem;
+    width: 16rem;
     height: 100vh;
     display: flex;
     flex-direction: column;
@@ -88,9 +88,14 @@ body {
     font-weight: 600;
 }
 
+.site-header__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
 .site-header__toggle {
-    margin-top: auto;
-    align-self: flex-start;
     display: flex;
     padding: 0.25rem;
     border: 0;
@@ -127,8 +132,10 @@ body {
         font-size: 0.7rem;
     }
 
-    .site-header--collapsed .site-header__toggle {
-        align-self: center;
+    /* Too narrow for the brand and the button side by side. */
+    .site-header--collapsed .site-header__top {
+        flex-direction: column;
+        gap: 0.75rem;
     }
 
     .site-header--collapsed .site-header__toggle .icon {
