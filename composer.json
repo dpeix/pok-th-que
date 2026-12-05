@@ -67,6 +67,15 @@
         ],
         "post-update-cmd": [
             "@auto-scripts"
+        ],
+        "check": [
+            "@php bin/console lint:container",
+            "@php bin/console lint:yaml config --parse-tags",
+            "@php bin/console doctrine:database:drop --force --if-exists --env=test",
+            "@php bin/console doctrine:database:create --env=test",
+            "@php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration --env=test",
+            "@php bin/console doctrine:schema:validate --env=test",
+            "@php bin/phpunit"
         ]
     },
     "conflict": {
@@ -78,5 +87,8 @@
             "require": "8.2.*",
             "docker": true
         }
+    },
+    "scripts-descriptions": {
+        "check": "Lint the container and config, validate the Doctrine schema and run the tests. Recreates the test database."
     }
 }

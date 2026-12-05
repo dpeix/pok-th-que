@@ -50,6 +50,17 @@ Stored data:
 A card is linked only to the Pokémon that were in the database during the card import. Run
 `app:import:cards` again after `app:import:pokemon` to add the missing links.
 
+## Validation
+
+Run the linters, the schema validation and the tests:
+
+```console
+docker compose exec php composer check
+```
+
+The command drops and recreates the test database (`app_test`). The tests replace the APIs with mocked
+responses: they do not send requests to PokeAPI or TCGdex.
+
 ## Troubleshooting
 
 `docker compose build` can fail with `additional privileges requested: pass "--allow=fs.read=..."` when the path
