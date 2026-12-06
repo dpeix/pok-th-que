@@ -197,6 +197,7 @@ final class PokemonShowTest extends DatabaseWebTestCase
         self::assertSame('https://sprites.test/172.png', $crawler->filter('.pokemon-nav__next img')->attr('src'));
         self::assertSelectorTextSame('.pokemon-nav__previous .pokemon-nav__name', 'Pikachu');
         self::assertSelectorTextSame('.pokemon-nav__next .pokemon-nav__name', 'Pichu');
+        self::assertSelectorTextNotContains('.pokemon-nav', 'Pokédex');
     }
 
     public function testHasNoPreviousLinkOnTheFirstPokemonNorNextLinkOnTheLast(): void
@@ -205,13 +206,11 @@ final class PokemonShowTest extends DatabaseWebTestCase
 
         self::assertSelectorNotExists('.pokemon-nav__previous');
         self::assertSelectorExists('.pokemon-nav__next');
-        self::assertSelectorTextContains('.pokemon-nav__pokedex', 'Pokédex');
 
         $this->client->request('GET', '/pokedex/172');
 
         self::assertSelectorExists('.pokemon-nav__previous');
         self::assertSelectorNotExists('.pokemon-nav__next');
-        self::assertSelectorTextContains('.pokemon-nav__pokedex', 'Pokédex');
     }
 
     public function testUnknownPokemonIsNotFound(): void

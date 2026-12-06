@@ -3,23 +3,24 @@
 {% block title %}{{ pokemon.nameFr }} · Pokédex · {{ parent() }}{% endblock %}
 
 {% block body %}
-    <nav class="panel pokemon-nav">
-        {% if previous %}
-            <a class="pokemon-nav__previous" href="{{ path('app_pokemon_show', {id: previous.id}) }}">
-                ←
-                {% if previous.spriteUrl %}<img class="pokemon-nav__sprite" src="{{ previous.spriteUrl }}" alt="" width="48" height="48">{% endif %}
-                <span class="pokemon-nav__name">{{ previous.nameFr }}</span>
-            </a>
-        {% endif %}
-        <a class="pokemon-nav__pokedex" href="{{ path('app_pokedex') }}">Pokédex</a>
-        {% if next %}
-            <a class="pokemon-nav__next" href="{{ path('app_pokemon_show', {id: next.id}) }}">
-                {% if next.spriteUrl %}<img class="pokemon-nav__sprite" src="{{ next.spriteUrl }}" alt="" width="48" height="48">{% endif %}
-                <span class="pokemon-nav__name">{{ next.nameFr }}</span>
-                →
-            </a>
-        {% endif %}
-    </nav>
+    {% if previous or next %}
+        <nav class="panel pokemon-nav">
+            {% if previous %}
+                <a class="pokemon-nav__previous" href="{{ path('app_pokemon_show', {id: previous.id}) }}">
+                    ←
+                    {% if previous.spriteUrl %}<img class="pokemon-nav__sprite" src="{{ previous.spriteUrl }}" alt="" width="48" height="48">{% endif %}
+                    <span class="pokemon-nav__name">{{ previous.nameFr }}</span>
+                </a>
+            {% endif %}
+            {% if next %}
+                <a class="pokemon-nav__next" href="{{ path('app_pokemon_show', {id: next.id}) }}">
+                    {% if next.spriteUrl %}<img class="pokemon-nav__sprite" src="{{ next.spriteUrl }}" alt="" width="48" height="48">{% endif %}
+                    <span class="pokemon-nav__name">{{ next.nameFr }}</span>
+                    →
+                </a>
+            {% endif %}
+        </nav>
+    {% endif %}
 
     <section class="panel pokemon-header">
         {% if pokemon.artworkUrl %}

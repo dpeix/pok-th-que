@@ -298,10 +298,10 @@ turbo-frame[aria-busy="true"] {
 
 /* Pokémon page */
 
-/* Three columns so that the Pokédex link stays centred when a neighbour is missing */
+/* Two columns so that the next Pokémon stays on the right when there is no previous one */
 .pokemon-nav {
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: 1fr 1fr;
     align-items: center;
     gap: 1rem;
 }
@@ -310,12 +310,8 @@ turbo-frame[aria-busy="true"] {
     justify-self: start;
 }
 
-.pokemon-nav__pokedex {
-    grid-column: 2;
-}
-
 .pokemon-nav__next {
-    grid-column: 3;
+    grid-column: 2;
     justify-self: end;
 }
 
