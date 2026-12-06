@@ -193,6 +193,10 @@ final class PokemonShowTest extends DatabaseWebTestCase
         self::assertSelectorTextNotContains('.pokemon-nav__previous', '0025');
         self::assertSelectorTextContains('.pokemon-nav__next', 'Pichu');
         self::assertSelectorTextNotContains('.pokemon-nav__next', '0172');
+        self::assertSame('https://sprites.test/25.png', $crawler->filter('.pokemon-nav__previous img')->attr('src'));
+        self::assertSame('https://sprites.test/172.png', $crawler->filter('.pokemon-nav__next img')->attr('src'));
+        self::assertSelectorTextSame('.pokemon-nav__previous .pokemon-nav__name', 'Pikachu');
+        self::assertSelectorTextSame('.pokemon-nav__next .pokemon-nav__name', 'Pichu');
     }
 
     public function testHasNoPreviousLinkOnTheFirstPokemonNorNextLinkOnTheLast(): void

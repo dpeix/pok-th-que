@@ -315,6 +315,27 @@ turbo-frame[aria-busy="true"] {
     justify-self: end;
 }
 
+.pokemon-nav__previous,
+.pokemon-nav__next {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.75rem;
+    background: var(--color-inset);
+    border-radius: var(--radius);
+    text-decoration: none;
+    transition: transform 0.1s ease-out;
+}
+
+.pokemon-nav__previous:hover,
+.pokemon-nav__next:hover {
+    transform: translateY(-2px);
+}
+
+.pokemon-nav__name {
+    font-weight: 700;
+}
+
 .pokemon-header {
     display: flex;
     flex-wrap: wrap;
