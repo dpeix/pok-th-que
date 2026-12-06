@@ -306,6 +306,10 @@ turbo-frame[aria-busy="true"] {
     gap: 1rem;
 }
 
+.pokemon-nav__previous {
+    justify-self: start;
+}
+
 .pokemon-nav__pokedex {
     grid-column: 2;
 }
