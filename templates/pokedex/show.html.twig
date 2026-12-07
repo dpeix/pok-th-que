@@ -39,39 +39,68 @@
         </div>
     </section>
 
-    <section class="panel">
-        <h2>Statistiques de base</h2>
-        <table class="stats">
-            {% for slug, value in pokemon.stats %}
-                {% set level = value < 60 ? 'low' : (value < 90 ? 'medium' : (value < 120 ? 'high' : 'max')) %}
-                <tr class="stat stat--{{ level }}">
-                    <th class="stat__label">{{ ('stat.' ~ slug)|trans }}</th>
-                    <td class="stat__value">{{ value }}</td>
-                    <td class="stat__bar">
-                        <span class="stat__track"><span class="stat__fill" style="width: {{ (value / 255 * 100)|round(1) }}%"></span></span>
-                    </td>
-                </tr>
-            {% endfor %}
-            <tr class="stat-total">
-                <th>Total</th>
-                <td class="stat__value">{{ pokemon.stats|reduce((sum, value) => sum + value, 0) }}</td>
-                <td></td>
-            </tr>
-        </table>
-    </section>
+    <div class="pokemon-columns">
+        <div>
+            <section class="panel">
+                <h2>Statistiques de base</h2>
+                <table class="stats">
+                    {% for slug, value in pokemon.stats %}
+                        {% set level = value < 60 ? 'low' : (value < 90 ? 'medium' : (value < 120 ? 'high' : 'max')) %}
+                        <tr class="stat stat--{{ level }}">
+                            <th class="stat__label">{{ ('stat.' ~ slug)|trans }}</th>
+                            <td class="stat__value">{{ value }}</td>
+                            <td class="stat__bar">
+                                <span class="stat__track"><span class="stat__fill" style="width: {{ (value / 255 * 100)|round(1) }}%"></span></span>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    <tr class="stat-total">
+                        <th>Total</th>
+                        <td class="stat__value">{{ pokemon.stats|reduce((sum, value) => sum + value, 0) }}</td>
+                        <td></td>
+                    </tr>
+                </table>
+            </section>
 
-    <section class="panel">
-        <h2>Évolutions</h2>
-        {% if evolutions is empty %}
-            <p class="muted">Ce Pokémon n’évolue pas.</p>
-        {% else %}
-            <ul class="evolution-tree">
-                {% for node in evolutions %}
-                    {{ include('pokedex/_evolution_node.html.twig', {node: node, current: pokemon}) }}
-                {% endfor %}
-            </ul>
-        {% endif %}
-    </section>
+            <section class="panel">
+                <h2>Évolutions</h2>
+                {% if evolutions is empty %}
+                    <p class="muted">Ce Pokémon n’évolue pas.</p>
+                {% else %}
+                    <ul class="evolution-tree">
+                        {% for node in evolutions %}
+                            {{ include('pokedex/_evolution_node.html.twig', {node: node, current: pokemon}) }}
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </section>
+        </div>
+
+        <section class="panel type-defenses">
+            <h2>Faiblesses et résistances</h2>
+            {% set groups = [
+                {name: 'weaknesses', title: 'Faiblesses', multipliers: {'4': '×4', '2': '×2'}},
+                {name: 'resistances', title: 'Résistances', multipliers: {'0.5': '×½', '0.25': '×¼'}},
+                {name: 'immunities', title: 'Immunités', multipliers: {'0': '×0'}},
+            ] %}
+            {% for group in groups %}
+                <div class="type-defenses__{{ group.name }}">
+                    <h3>{{ group.title }}</h3>
+                    {% for key, label in group.multipliers %}
+                        {% if typeDefenses[key] is not empty %}
+                            <div class="type-defense">
+                                <span class="type-defense__multiplier">{{ label }}</span>
+                                <span class="type-defense__types">{{ include('pokedex/_type_badges.html.twig', {types: typeDefenses[key]}) }}</span>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                    {% if group.multipliers|keys|filter(key => typeDefenses[key] is not empty) is empty %}
+                        <p class="muted">Aucune</p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </section>
+    </div>
 
     <section class="panel">
         <h2>Descriptions du Pokédex</h2>

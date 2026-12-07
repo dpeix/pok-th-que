@@ -378,6 +378,49 @@ turbo-frame[aria-busy="true"] {
     font-weight: 600;
 }
 
+.pokemon-columns {
+    display: grid;
+    gap: 0 1.5rem;
+}
+
+@media (width > 48rem) {
+    .pokemon-columns {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+}
+
+.type-defenses {
+    align-self: start;
+}
+
+.type-defenses h3 {
+    margin: 1rem 0 0.5rem;
+    font-size: 1rem;
+}
+
+.type-defenses h3 + .muted {
+    margin: 0;
+}
+
+.type-defense {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-bottom: 0.4rem;
+}
+
+.type-defense__multiplier {
+    flex: none;
+    width: 2rem;
+    font-weight: 700;
+}
+
+.type-defense__types {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+}
+
 .stats {
     width: 100%;
     border-collapse: collapse;

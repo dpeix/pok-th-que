@@ -8,6 +8,7 @@ use App\Pokedex\EvolutionTreeBuilder;
 use App\Pokedex\Learnset;
 use App\Pokedex\PokedexEntry;
 use App\Pokedex\PokedexFilter;
+use App\Pokedex\TypeChart;
 use App\Repository\CardRepository;
 use App\Repository\MoveRepository;
 use App\Repository\PokemonRepository;
@@ -100,6 +101,7 @@ final class PokedexController extends AbstractController
             'next' => $pokemonRepository->findNext($id),
             'descriptions' => Descriptions::group($pokemon->getDescriptions(), $versionNames),
             'evolutions' => $evolutionTreeBuilder->build($pokemon),
+            'typeDefenses' => TypeChart::defensive($pokemon->getTypes()),
             'gamesByGeneration' => $gamesByGeneration,
             'selectedGame' => $selectedGame,
             'moveSections' => Learnset::sections($entries, $moveRepository->findByIds(array_column($entries, 0))),

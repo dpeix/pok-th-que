@@ -126,6 +126,28 @@ final class PokemonShowTest extends DatabaseWebTestCase
         self::assertSame('/pokedex/26', $crawler->filter('.evolution a')->last()->attr('href'));
     }
 
+    public function testShowsTheTypeWeaknessesResistancesAndImmunities(): void
+    {
+        $crawler = $this->client->request('GET', '/pokedex/25');
+
+        self::assertSame(['×2 Sol', '×½ Vol Acier Électrik'], $this->typeDefenseRows($crawler));
+        self::assertSelectorTextContains('.type-defenses__immunities', 'Aucune');
+    }
+
+    public function testCombinesTheMultipliersOfBothTypes(): void
+    {
+        $this->em->persist(PokemonFactory::create(212, 'scizor', 'Cizayox', 'Scizor', ['bug', 'steel'], 2));
+        $this->em->flush();
+
+        $crawler = $this->client->request('GET', '/pokedex/212');
+
+        // Fighting, flying, ground and rock are weak against one type and resisted by the other: they cancel out
+        self::assertSame(
+            ['×4 Feu', '×½ Normal Insecte Acier Psy Glace Dragon Fée', '×¼ Plante', '×0 Poison'],
+            $this->typeDefenseRows($crawler),
+        );
+    }
+
     public function testShowsTheMovesOfTheLatestGameByDefault(): void
     {
         $crawler = $this->client->request('GET', '/pokedex/25');
@@ -241,6 +263,17 @@ final class PokemonShowTest extends DatabaseWebTestCase
             $row->filter('.move__level')->count() > 0 ? $row->filter('.move__level')->text() : '',
             $row->filter('.move__name')->text(),
         ]);
+    }
+
+    /**
+     * @return list<string> each multiplier followed by the names of its types
+     */
+    private function typeDefenseRows(Crawler $crawler): array
+    {
+        return $crawler->filter('.type-defense')->each(static fn (Crawler $row): string => implode(' ', [
+            $row->filter('.type-defense__multiplier')->text(),
+            ...$row->filter('.type-badge')->each(static fn (Crawler $badge): string => $badge->text()),
+        ]));
     }
 
     /**
