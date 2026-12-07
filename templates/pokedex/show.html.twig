@@ -39,38 +39,39 @@
         </div>
     </section>
 
-    <div class="pokemon-columns">
-        <section class="panel">
-            <h2>Statistiques de base</h2>
-            <table class="stats">
-                {% for slug, value in pokemon.stats %}
-                    <tr class="stat">
-                        <th class="stat__label">{{ ('stat.' ~ slug)|trans }}</th>
-                        <td class="stat__value">{{ value }}</td>
-                        <td class="stat__bar"><span style="width: {{ (value / 255 * 100)|round(1) }}%"></span></td>
-                    </tr>
-                {% endfor %}
-                <tr class="stat-total">
-                    <th>Total</th>
-                    <td>{{ pokemon.stats|reduce((sum, value) => sum + value, 0) }}</td>
-                    <td></td>
+    <section class="panel">
+        <h2>Statistiques de base</h2>
+        <table class="stats">
+            {% for slug, value in pokemon.stats %}
+                {% set level = value < 60 ? 'low' : (value < 90 ? 'medium' : (value < 120 ? 'high' : 'max')) %}
+                <tr class="stat stat--{{ level }}">
+                    <th class="stat__label">{{ ('stat.' ~ slug)|trans }}</th>
+                    <td class="stat__value">{{ value }}</td>
+                    <td class="stat__bar">
+                        <span class="stat__track"><span class="stat__fill" style="width: {{ (value / 255 * 100)|round(1) }}%"></span></span>
+                    </td>
                 </tr>
-            </table>
-        </section>
+            {% endfor %}
+            <tr class="stat-total">
+                <th>Total</th>
+                <td class="stat__value">{{ pokemon.stats|reduce((sum, value) => sum + value, 0) }}</td>
+                <td></td>
+            </tr>
+        </table>
+    </section>
 
-        <section class="panel">
-            <h2>Évolutions</h2>
-            {% if evolutions is empty %}
-                <p class="muted">Ce Pokémon n’évolue pas.</p>
-            {% else %}
-                <ul class="evolution-tree">
-                    {% for node in evolutions %}
-                        {{ include('pokedex/_evolution_node.html.twig', {node: node, current: pokemon}) }}
-                    {% endfor %}
-                </ul>
-            {% endif %}
-        </section>
-    </div>
+    <section class="panel">
+        <h2>Évolutions</h2>
+        {% if evolutions is empty %}
+            <p class="muted">Ce Pokémon n’évolue pas.</p>
+        {% else %}
+            <ul class="evolution-tree">
+                {% for node in evolutions %}
+                    {{ include('pokedex/_evolution_node.html.twig', {node: node, current: pokemon}) }}
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
 
     <section class="panel">
         <h2>Descriptions du Pokédex</h2>

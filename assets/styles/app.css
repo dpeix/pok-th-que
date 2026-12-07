@@ -378,12 +378,6 @@ turbo-frame[aria-busy="true"] {
     font-weight: 600;
 }
 
-.pokemon-columns {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
-    gap: 0 1.5rem;
-}
-
 .stats {
     width: 100%;
     border-collapse: collapse;
@@ -391,30 +385,62 @@ turbo-frame[aria-busy="true"] {
 
 .stats th,
 .stats td {
-    padding: 0.3rem 0.5rem 0.3rem 0;
+    padding: 0.4rem 0.75rem 0.4rem 0;
     text-align: left;
     white-space: nowrap;
 }
 
-.stat__value {
+.stat__label {
+    width: 9rem;
+    color: var(--color-muted);
+    font-weight: 500;
+}
+
+.stats .stat__value {
     width: 3rem;
     text-align: right;
-    font-weight: 600;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
 }
 
 .stat__bar {
     width: 100%;
 }
 
-.stat__bar span {
+.stat__track {
     display: block;
-    height: 0.6rem;
+    height: 0.75rem;
     border-radius: 999px;
-    background: linear-gradient(90deg, #f6a609, var(--color-accent));
+    background: rgb(0 0 0 / 0.08);
+    overflow: hidden;
+}
+
+.stat__fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+}
+
+/* Thresholds: under 60, under 90, under 120, then 120 and more. */
+.stat--low .stat__fill {
+    background: #e0533d;
+}
+
+.stat--medium .stat__fill {
+    background: #f08c2e;
+}
+
+.stat--high .stat__fill {
+    background: #e8c21c;
+}
+
+.stat--max .stat__fill {
+    background: #4caf50;
 }
 
 .stat-total {
     border-top: 1px solid var(--color-border);
+    font-weight: 700;
 }
 
 .evolution-tree {

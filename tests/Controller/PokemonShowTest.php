@@ -37,7 +37,9 @@ final class PokemonShowTest extends DatabaseWebTestCase
         );
         $pikachu->updateEvolution(10, 172, ['trigger' => 'level-up', 'min_happiness' => 220]);
 
-        $raichu = PokemonFactory::create(26, 'raichu', 'Raichu', 'Raichu', ['electric']);
+        $raichu = PokemonFactory::create(26, 'raichu', 'Raichu', 'Raichu', ['electric'], stats: [
+            'hp' => 59, 'attack' => 60, 'defense' => 89, 'special-attack' => 90, 'special-defense' => 119, 'speed' => 120,
+        ]);
         $raichu->updateEvolution(10, 25, [
             'trigger' => 'use-item',
             'item' => 'thunder-stone',
@@ -84,6 +86,16 @@ final class PokemonShowTest extends DatabaseWebTestCase
             $crawler->filter('.stat')->each(static fn (Crawler $row): string => $row->filter('.stat__label')->text().' '.$row->filter('.stat__value')->text()),
         );
         self::assertSelectorTextContains('.stat-total', '320');
+    }
+
+    public function testColorsEachStatByItsValue(): void
+    {
+        $crawler = $this->client->request('GET', '/pokedex/26');
+
+        self::assertSame(
+            ['stat--low', 'stat--medium', 'stat--medium', 'stat--high', 'stat--high', 'stat--max'],
+            $crawler->filter('.stat')->each(static fn (Crawler $row): string => trim(str_replace('stat ', '', $row->attr('class') ?? ''))),
+        );
     }
 
     public function testGroupsIdenticalDescriptionsAndFallsBackToEnglish(): void
